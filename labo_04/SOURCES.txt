@@ -1,0 +1,29 @@
+Partie 10 - assemblage du labo 04, sans bonus.
+
+Enonce : 1SX_-_Labo_04_-_PID_bluetooth_et_capteur_de_lignes.pdf,
+trois pages, grille de 100 points, remise indiquee le 13 novembre.
+
+Cours du professeur :
+https://github.com/nbourre/1SX_robotique/blob/0941ad14f74b80703fee6ec92e0c7fbae76611d9/autres/modele_fsm/modele_fsm.ino
+https://nbourre.github.io/1sx_cours_notes/1SX_cours_09_comm_bt/
+https://nbourre.github.io/1sx_cours_notes/1SX_cours_10_line_tracker/
+https://nbourre.github.io/1sx_cours_notes/1SX_cours_08_PID/
+Relecture des notes a la revision 2810d3dfa7313cb13846391adffd03391036d1d5.
+
+La partie 8 fournit la calibration, la position, le PID lent, la recherche
+et le demi-tour. Les valeurs et calculs sont conserves. Les petites etapes
+de ligne sont maintenant internes a SUIVRE_LIGNE : sept etats principaux.
+Le parser provient des essais 8 et 9, avec filtrage des deux services connus.
+Le header parcours_lab3.h est une copie identique de celui deja prepare
+dans labo_04/. Il reutilise les memes objets gyro et encodeurs que le suivi.
+Sonar port 10 ; segments A 120 cm et C 100 cm ; pas de retour bonus.
+
+Le client Python reprend les UUID et l'envoi texte du client graphique :
+https://github.com/nbourre/auriga_bluetooth_python_comm/blob/main/gui_apps/gui_ble.py
+Il attend LAB4 : commandes pretes et masque ces messages repetes.
+Contrairement a la partie 9, cal, ligne et lab3 commandent les moteurs.
+Le programme Arduino doit etre envoye avant d'utiliser ce nouveau client.
+afficherDetails = false garde la console lisible ; true affiche les mesures.
+
+Les parties precedentes et le labo 03 original restent inchanges.
+Compilation et tests simules ne prouvent ni les distances ni les angles reels.
