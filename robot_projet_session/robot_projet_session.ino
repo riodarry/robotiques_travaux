@@ -1,10 +1,3 @@
-// Projet de session A26 : robot de livraison avec une machine à états.
-// DA 26 : premier virage à gauche; au T, vérifier la droite en premier.
-// Le 2 est pair : progression à l'avant de l'anneau, colis à l'arrière.
-// Encodeurs : exemple du cours 07 de Nicolas Bourré.
-// https://www.nicolasbourre.com/1sx_cours_notes/1SX_cours_07_gyro_encodeurs/
-// Certaines parties ont été développées et révisées avec une assistance IA.
-
 #include <MeAuriga.h>
 #include <Adafruit_seesaw.h>
 #include <ArduinoJson.h>
@@ -320,7 +313,7 @@ void demanderArret(const char *raison) {
   demandeArret = true;
   demandeCalibration = false;
   demandeSuivi = false;
-  Serial.print("Arret : ");
+  Serial.print("Arrêt : ");
   Serial.println(raison);
 }
 
@@ -332,13 +325,13 @@ void interrompreCalibration(const char *raison) {
 }
 
 void confirmerCommande(const char *commande) {
-  Serial.print("j'ai execute ");
+  Serial.print("j'ai exécuté ");
   Serial.println(commande);
 }
 
 void choisirDirectionManuelle(DirectionManuelle direction) {
   if (appState != MANUEL || demandeArret) {
-    Serial.println("Mouvement refuse : entrer en MAN");
+    Serial.println("Mouvement refusé : entrer en MAN");
 
     return;
   }
@@ -384,7 +377,7 @@ void commandeArreter() {
 void commandeVitesse(int vitesseDemandee) {
   vitesseCroisierePwm = vitesseDemandee;
 
-  Serial.print("j'ai execute p,");
+  Serial.print("j'ai exécuté p,");
   Serial.println(vitesseDemandee);
 }
 
@@ -404,9 +397,9 @@ void commandeCalibration() {
   confirmerCommande("C");
 
   if (demandeArret || (appState != ATTENTE && appState != TERMINE)) {
-    Serial.println("Envoyer STOP avant une autre tache");
+    Serial.println("Envoyer STOP avant une autre tâche");
   } else if (!gyroscopePret || !capteurLignePret) {
-    Serial.println("Capteur ou gyroscope indisponible : verifier puis Reset");
+    Serial.println("Capteur ou gyroscope indisponible : vérifier puis Reset");
   } else {
     demandeCalibration = true;
   }
@@ -415,11 +408,11 @@ void commandeCalibration() {
 void commandeDemarrer() {
   confirmerCommande("GO");
   if (demandeArret || (appState != ATTENTE && appState != TERMINE)) {
-    Serial.println("Envoyer STOP avant une autre tache");
+    Serial.println("Envoyer STOP avant une autre tâche");
   } else if (!estCalibre) {
     Serial.println("Calibration requise : envoyer C");
   } else if (!gyroscopePret || !capteurLignePret) {
-    Serial.println("Capteur ou gyroscope indisponible : verifier puis Reset");
+    Serial.println("Capteur ou gyroscope indisponible : vérifier puis Reset");
   } else {
     demandeSuivi = true;
   }
@@ -766,7 +759,7 @@ bool tConfirme(unsigned long temps) {
 }
 
 void commencerVerificationT(float distanceCentrage) {
-  Serial.println("T detecte");
+  Serial.println("T détecté");
   effacerMemoireT();
 
   distanceCentrageT = distanceCentrage;
@@ -914,7 +907,7 @@ bool avancerSurLigne(unsigned long temps, bool estAttentif) {
     return false;
   }
   if (effortTropEleve()) {
-    demanderArret("effort eleve : verifier roues et encodeurs");
+    demanderArret("effort élevé : vérifier roues et encodeurs");
     return false;
   }
   if (!lignePresente) {
@@ -952,7 +945,7 @@ bool avancerSurLigne(unsigned long temps, bool estAttentif) {
     bool transitionDelai = temps - debutRechercheCourbe >= dureeMaximaleRecherche;
     bool transitionAngle = anglePerteValide && fabs(angleDepuisPerte) >= angleDemiTour - toleranceDemiTour;
     if (transitionDelai || transitionAngle) {
-      demanderArret("courbe non retrouvee : verifier la piste");
+      demanderArret("courbe non retrouvée : vérifier la piste");
       return false;
     }
     int vitessePivot = dernierCoteLigne * vitesseRecherche;
@@ -1138,7 +1131,7 @@ void etatAttente(unsigned long temps) {
     changerEtat(CALIBRATION);
   } else if (transitionSuivi) {
     if (!lireCapteurs() || !calculerPosition()) {
-      interrompreCalibration("lecture de depart invalide");
+      interrompreCalibration("lecture de départ invalide");
       firstTime = true;
       changerEtat(ATTENTE);
       return;
@@ -1163,8 +1156,8 @@ void etatCalibration(unsigned long temps) {
   if (firstTime) {
     firstTime = false;
     arreterMoteurs();
-    Serial.println("Etat : CALIBRATION");
-    Serial.println("Etalonnage du gyro : garder le robot immobile avant la rotation");
+    Serial.println("État : CALIBRATION");
+    Serial.println("Étalonnage du gyro : garder le robot immobile avant la rotation");
     estCalibre = false;
     lecturePrete = false;
     lignePresente = false;
@@ -1214,7 +1207,7 @@ void etatCalibration(unsigned long temps) {
     variation += 360;
   }
   if (fabs(variation) > 90) {
-    interrompreCalibration("variation du gyroscope incoherente");
+    interrompreCalibration("variation du gyroscope incohérente");
     firstTime = true;
     changerEtat(ATTENTE);
     return;
@@ -1229,7 +1222,7 @@ void etatCalibration(unsigned long temps) {
     dernierMessageCalibration = temps;
     Serial.print("Calibration : ");
     Serial.print(fabs(angleParcouru), 1);
-    Serial.println(" / 360 degres");
+    Serial.println(" / 360 degrés");
   }
 
   bool transitionTemps = temps - debutCalibration >= dureeMaximaleCalibration;
@@ -1242,7 +1235,7 @@ void etatCalibration(unsigned long temps) {
     firstTime = true;
     changerEtat(ATTENTE);
   } else if (transitionTemps || transitionEffort) {
-    interrompreCalibration("rotation interrompue : verifier duree, roues et encodeurs");
+    interrompreCalibration("rotation interrompue : vérifier durée, roues et encodeurs");
     firstTime = true;
     changerEtat(ATTENTE);
   } else if (transitionFin) {
@@ -1253,7 +1246,7 @@ void etatCalibration(unsigned long temps) {
     estCalibre = calibrationValide();
     afficherBilan();
     if (estCalibre) {
-      Serial.println("Calibration terminee : moteurs arretes, envoyer GO");
+      Serial.println("Calibration terminée : moteurs arrêtés, envoyer GO");
     } else {
       Serial.println("Calibration insuffisante : les cinq capteurs doivent voir noir et blanc");
     }
@@ -1287,9 +1280,9 @@ void etatSuivreLigne(unsigned long temps) {
     firstTime = false;
     preparerSuivi(temps);
     positionTask(temps);
-    Serial.println("Etat : SUIVRE_LIGNE");
+    Serial.println("État : SUIVRE_LIGNE");
     if (lecturePrete) {
-      Serial.print("Entree suivi IR : ");
+      Serial.print("Entrée suivi IR : ");
       for (int indice = 0; indice < nombreCapteurs; indice++) {
         Serial.print(capteurs[indice].valeurLueNormalisee);
         Serial.print(" ");
@@ -1326,7 +1319,7 @@ void etatSuivreLigne(unsigned long temps) {
       }
       pauseCheckpointATerminee = true;
       actualiserDelParcours();
-      Serial.println("Checkpoint A termine : suivre la ligne jusqu'au bout");
+      Serial.println("Checkpoint A terminé : suivre la ligne jusqu'au bout");
     }
     if (checkpointAAtteint && nouvelleLectureCapteurs) {
       if (!lignePresente) {
@@ -1342,14 +1335,14 @@ void etatSuivreLigne(unsigned long temps) {
     if (checkpointAAtteint && finRubanColisEnCours) {
       arreterMoteurs();
       if (temps - debutFinRubanColis >= confirmationPerteLigne) {
-        Serial.println("Fin du ruban confirmee : approche du colis");
+        Serial.println("Fin du ruban confirmée : approche du colis");
         firstTime = true;
         changerEtat(APPROCHE_COLIS);
       }
       return;
     }
     if (checkpointAAtteint && sonarPret && distanceSonar <= distanceArretColis) {
-      demanderArret("colis : fin du ruban non detectee");
+      demanderArret("colis : fin du ruban non détectée");
       firstTime = true;
       changerEtat(ATTENTE);
       return;
@@ -1386,7 +1379,7 @@ void etatAttentif(unsigned long temps) {
   if (firstTime) {
     firstTime = false;
     mesuresSansObjet = 0;
-    Serial.println("Etat : ATTENTIF");
+    Serial.println("État : ATTENTIF");
   }
   positionTask(temps);
   if (!demandeArret && tConfirme(temps)) {
@@ -1415,7 +1408,7 @@ void etatAttentif(unsigned long temps) {
     firstTime = true;
     changerEtat(ATTENTE);
   } else if (transitionFinLigne) {
-    Serial.println("Fin de ligne centree en mode attentif : T deduit");
+    Serial.println("Fin de ligne centrée en mode attentif : T déduit");
     firstTime = true;
     commencerVerificationT(distanceCentreApresBarre);
   }
@@ -1445,7 +1438,7 @@ void etatDemiTour(unsigned long temps) {
       sensPivot = -1;
     }
     derniereLecture = temps - periodeLecture;
-    Serial.println("Etat : DEMI_TOUR");
+    Serial.println("État : DEMI_TOUR");
   }
   if (!estCalibre || !ligneVue) {
     demanderArret("ligne et calibration requises");
@@ -1472,7 +1465,7 @@ void etatDemiTour(unsigned long temps) {
       abs(encoderLeft.getCurPwm()) >= seuilPwmArret || abs(encoderRight.getCurPwm()) >= seuilPwmArret;
   bool transitionTemps = temps - debutDemiTour >= dureeMaximaleDemiTour;
   if (transitionEffort || transitionTemps) {
-    demanderArret("demi-tour interrompu : verifier roues, gyroscope et duree");
+    demanderArret("demi-tour interrompu : vérifier roues, gyroscope et durée");
     firstTime = true;
     changerEtat(ATTENTE);
     return;
@@ -1490,7 +1483,7 @@ void etatDemiTour(unsigned long temps) {
       debutPause = temps;
     }
     if (temps - debutPause >= pauseDemiTour) {
-      Serial.print("Demi-tour termine : ");
+      Serial.print("Demi-tour terminé : ");
       Serial.println(fabs(angleDepuisPerte), 1);
       ligneVue = false;
       dernierCoteLigne = 0;
@@ -1508,7 +1501,7 @@ void etatDemiTour(unsigned long temps) {
   enPause = false;
 
   if (temps - derniereRotation >= tempsSansRotation) {
-    demanderArret("rotation absente : verifier gyroscope et moteurs");
+    demanderArret("rotation absente : vérifier gyroscope et moteurs");
     firstTime = true;
     changerEtat(ATTENTE);
     return;
@@ -1538,7 +1531,7 @@ void etatDemarrage(unsigned long temps) {
     arreterMoteurs();
     debutSequenceDemarrage = temps;
     etapePrecedente = -1;
-    Serial.println("Etat : DEMARRAGE");
+    Serial.println("État : DEMARRAGE");
   }
   unsigned long tempsEcoule = temps - debutSequenceDemarrage;
   int etape = tempsEcoule / 1000;
@@ -1594,7 +1587,7 @@ void etatStationnement(unsigned long temps) {
     derniereLecture = temps - periodeLecture;
     sonarPret = false;
     sonarHorsPortee = false;
-    Serial.println("Etat : STATIONNEMENT | entree dans le casier");
+    Serial.println("État : STATIONNEMENT | entrée dans le casier");
   }
   positionTask(temps);
   float distanceGauche = fabs((float)(encoderLeft.getCurPos() - positionGaucheDepart)) * tourRoueCm / 360.0;
@@ -1621,7 +1614,7 @@ void etatStationnement(unsigned long temps) {
   if (!sonarPret && !sonarHorsPortee) {
     arreterMoteurs();
     if (temps - dernierEchoStationnement >= dureeSansEchoColis) {
-      demanderArret("stationnement : objet de repere sans echo");
+      demanderArret("stationnement : objet de repère sans écho");
       firstTime = true;
       changerEtat(ATTENTE);
     }
@@ -1655,7 +1648,7 @@ void etatManuel(unsigned long temps) {
     firstTime = false;
     arreterMoteurs();
     directionManuelle = IMMOBILE;
-    Serial.println("Etat : MANUEL | WASD, T arrete, STOP termine");
+    Serial.println("État : MANUEL | WASD, T arrêté, STOP terminé");
   }
   bool commandeExpiree = temps - derniereCommandeManuelle >= delaiCommandeManuelle;
   if (commandeExpiree) {
@@ -1668,7 +1661,7 @@ void etatManuel(unsigned long temps) {
       if (missionEnCours && colisDepose && !objectifManuelAtteint) {
         objectifManuelAtteint = true;
         enregistrerCheckpoint(6);
-        Serial.println("Checkpoint F : envoyer STOP pour figer le chronometre");
+        Serial.println("Checkpoint F : envoyer STOP pour figer le chronomètre");
       }
       return;
     }
@@ -1698,7 +1691,7 @@ void etatTermine(unsigned long temps) {
     firstTime = false;
     arreterMoteurs();
     arreterChronometre();
-    Serial.println("Etat : TERMINE | chronometre fige, arc-en-ciel");
+    Serial.println("État : TERMINE | chronomètre figé, arc-en-ciel");
   }
   if (demandeArret) {
     firstTime = true;
@@ -1708,7 +1701,7 @@ void etatTermine(unsigned long temps) {
     changerEtat(CALIBRATION);
   } else if (demandeSuivi) {
     if (!lireCapteurs() || !calculerPosition()) {
-      interrompreCalibration("lecture de depart invalide");
+      interrompreCalibration("lecture de départ invalide");
       firstTime = true;
       changerEtat(ATTENTE);
       return;
@@ -1742,7 +1735,7 @@ void etatVerification(unsigned long temps) {
     nouvelleMesureSonar = false;
     sonarPret = false;
     sonarHorsPortee = false;
-    Serial.println("Etat : VERIFICATION");
+    Serial.println("État : VERIFICATION");
     if (etapeVerification == CENTRER_T) {
       if (phaseParcours == DEPART_SUR_BLANC) {
         Serial.println("Centrage avant le premier virage");
@@ -1750,14 +1743,14 @@ void etatVerification(unsigned long temps) {
         Serial.println("Centrage sur le T");
       }
     } else if (etapeVerification == VERIFIER_DROITE) {
-      Serial.println("Verification a droite");
+      Serial.println("Vérification à droite");
     } else {
-      Serial.println("Verification a gauche");
+      Serial.println("Vérification à gauche");
     }
     return;
   }
   if (!estCalibre || effortTropEleve()) {
-    demanderArret("verification : calibration ou effort invalide");
+    demanderArret("vérification : calibration ou effort invalide");
     firstTime = true;
     changerEtat(ATTENTE);
     return;
@@ -1796,7 +1789,7 @@ void etatVerification(unsigned long temps) {
   }
   bool transitionDelai = temps - debutVerification >= dureeMaximaleMesureCote;
   if (transitionDelai) {
-    demanderArret("mesure laterale invalide ou instable");
+    demanderArret("mesure latérale invalide ou instable");
     firstTime = true;
     changerEtat(ATTENTE);
     return;
@@ -1823,7 +1816,7 @@ void etatVerification(unsigned long temps) {
       Serial.println("Gauche libre : reprise du suivi");
     }
     if (sonarHorsPortee) {
-      Serial.println("Sans echo : cote presume hors portee");
+      Serial.println("Sans écho : côté présumé hors portée");
     }
     ligneVue = false;
     dernierCoteLigne = 0;
@@ -1834,7 +1827,7 @@ void etatVerification(unsigned long temps) {
     changerEtat(SUIVRE_LIGNE);
   } else if (transitionBloque) {
     if (etapeVerification == VERIFIER_DROITE) {
-      Serial.println("Droite bloquee : regarder a gauche");
+      Serial.println("Droite bloquée : regarder à gauche");
       etapeVerification = VERIFIER_GAUCHE;
       angleVirageDemande = angleVersGauche;
       if (dernierChiffreDa % 2 != 0) {
@@ -1879,7 +1872,7 @@ void etatVirage(unsigned long temps) {
     angleParcouruVirage = 0;
     angleControle = 0;
     enPause = false;
-    Serial.print("Etat : VIRAGE | angle ");
+    Serial.print("État : VIRAGE | angle ");
     Serial.println(angleVirageDemande);
   }
   float angleActuel = gyro.getAngleZ();
@@ -1893,7 +1886,7 @@ void etatVirage(unsigned long temps) {
   bool transitionEffort = effortTropEleve();
   bool transitionDelai = temps - debutVirage >= dureeMaximaleDemiTour;
   if (transitionInvalide || transitionEffort || transitionDelai) {
-    demanderArret("virage interrompu : capteur, effort ou duree");
+    demanderArret("virage interrompu : capteur, effort ou durée");
     firstTime = true;
     changerEtat(ATTENTE);
     return;
@@ -1901,7 +1894,7 @@ void etatVirage(unsigned long temps) {
   angleParcouruVirage += variationAngle;
   anglePrecedentVirage = angleActuel;
   if (fabs(angleParcouruVirage) > 30 && angleParcouruVirage * angleVirageDemande < 0) {
-    demanderArret("sens du virage incorrect : verifier le gyroscope");
+    demanderArret("sens du virage incorrect : vérifier le gyroscope");
     firstTime = true;
     changerEtat(ATTENTE);
     return;
@@ -1972,7 +1965,7 @@ void etatRechercheLigne(unsigned long temps) {
     capRecherche = gyro.getAngleZ();
     lecturesSurLigne = 0;
     derniereLecture = temps - periodeLecture;
-    Serial.println("Etat : RECHERCHE_LIGNE");
+    Serial.println("État : RECHERCHE_LIGNE");
   }
   bool transitionDelai = temps - debutRecherche >= dureeMaximaleRechercheLigne;
   if (!estCalibre || effortTropEleve() || transitionDelai) {
@@ -1998,12 +1991,12 @@ void etatRechercheLigne(unsigned long temps) {
   if (transitionLigne) {
     firstTime = true;
     if (phaseParcours == DEPART_SUR_BLANC) {
-      Serial.println("Ligne de depart trouvee : preparer le premier virage");
+      Serial.println("Ligne de départ trouvée : préparer le premier virage");
       distanceCentrageT = distanceCentreVariationEmbranchement;
       etapeVerification = CENTRER_T;
       changerEtat(VERIFICATION);
     } else {
-      Serial.println("Ligne retrouvee : suivre vers les embranchements");
+      Serial.println("Ligne retrouvée : suivre vers les embranchements");
       phaseParcours = EMBRANCHEMENTS;
       ligneVue = false;
       dernierCoteLigne = 0;
@@ -2048,7 +2041,7 @@ void etatApprocheColis(unsigned long temps) {
     dernierDiagnosticSonar = temps - 500;
     capApproche = gyro.getAngleZ();
     actualiserDelParcours();
-    Serial.println("Etat : APPROCHE_COLIS | fin du ruban confirmee");
+    Serial.println("État : APPROCHE_COLIS | fin du ruban confirmée");
   }
   if (nouvelleMesureSonar && temps - dernierDiagnosticSonar >= 500) {
     dernierDiagnosticSonar = temps;
@@ -2057,7 +2050,7 @@ void etatApprocheColis(unsigned long temps) {
       Serial.print(distanceSonar, 1);
       Serial.println(" cm");
     } else {
-      Serial.println("sans echo");
+      Serial.println("sans écho");
     }
     Serial.print("Cap colis : ");
     Serial.print(gyro.getAngleZ(), 1);
@@ -2104,7 +2097,7 @@ void etatApprocheColis(unsigned long temps) {
       if (ecartInitial > 0) {
         sensBalayage = -1;
       }
-      Serial.println("Colis : echo perdu, balayage pour retrouver la boite");
+      Serial.println("Colis : écho perdu, balayage pour retrouver la boîte");
     }
     float ecartCap = gyro.getAngleZ() - capApproche;
     while (ecartCap > 180) {
@@ -2142,13 +2135,13 @@ void etatApprocheColis(unsigned long temps) {
     balayageEnCours = false;
     arreterMoteurs();
     capApproche = gyro.getAngleZ();
-    Serial.print("Colis : boite retrouvee, nouveau cap ");
+    Serial.print("Colis : boîte retrouvée, nouveau cap ");
     Serial.println(capApproche, 1);
   }
   dernierEchoValide = temps;
   bool transitionColis = distanceSonar <= distanceArretColis;
   if (transitionColis) {
-    Serial.println("Colis atteint a 20 cm : demi-tour");
+    Serial.println("Colis atteint à 20 cm : demi-tour");
     colisRecupere = true;
     enregistrerCheckpoint(2);
     angleDerniereLecture = gyro.getAngleZ();
